@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>이동 중…</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// /EBEST/words/make 처럼 파일이 따로 없는 주소로 들어오면, 앱(index.html)이 그 화면을 열도록 /EBEST/?go=words/make 로 보내준다.
+// (github.io 프로젝트 주소는 첫 칸(/EBEST)이 저장소 이름이라 그대로 두고, 나머지를 go 로 넘긴다)
+(function(){
+  var segs=location.pathname.split('/').filter(Boolean);
+  var baseSegs=[];
+  if(/\.github\.io$/i.test(location.hostname) && segs.length) baseSegs=[segs.shift()];
+  var base='/'+baseSegs.join('/'); if(base.charAt(base.length-1)!=='/') base+='/';
+  // 예전 주소 꼬임 버그로 /EBEST/year_schedule/wallet.html?t=… 처럼 잘못 만들어진 통장 QR도 진짜 wallet.html 로 보낸다 (?t= 유지)
+  if(segs.length && /^(wallet|index)\.html$/i.test(segs[segs.length-1])){ location.replace(base+segs[segs.length-1]+location.search+location.hash); return; }
+  var to=base+'?go='+encodeURIComponent(segs.join('/')), gone=false;
+  function go(){ if(gone) return; gone=true; location.replace(to+location.hash); }
+  // 새로고침해도 브라우저가 저장해 둔 예전 화면(최대 10분)이 뜨지 않게, 바뀐 게 있는지 서버에 먼저 확인하고 연다.
+  // 안 바뀌었으면 다시 받지 않아 금방 끝나고, 인터넷이 느리거나 끊겨도 8초 뒤에는 그냥 연다.
+  setTimeout(go,8000);
+  try{ fetch(to,{cache:'no-cache'}).then(function(r){ return r.text(); }).then(go,go); }catch(e){ go(); }
+})();
+</script></head><body style="font-family:sans-serif;color:#666;padding:24px">이동 중…</body></html>

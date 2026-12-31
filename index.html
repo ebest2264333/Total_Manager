@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>통합 관리자 대시보드</title></head>
+<body style="font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#555;padding:28px;font-size:15px">
+<p id="m">불러오는 중이에요.</p>
+<script>
+// 이베스트 대시보드의 최신 파일을 그대로 불러와 통합 관리자 대시보드 화면으로 연다. 기능을 고칠 때는 EBEST 저장소만 고치면 된다.
+(function(){
+  fetch('/EBEST/index.html',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(t){
+    if(t.indexOf('window.DASH_MODE')<0) throw new Error('버전');
+    t=t.replace(/<head>/i,'<head><script>window.DASH_MODE="all"<\/script>');
+    document.open(); document.write(t); document.close();
+  }).catch(function(e){ var m=document.getElementById('m'); if(m) m.textContent='대시보드를 불러오지 못했어요. 인터넷을 확인하고 새로고침해 주세요. ('+(e&&e.message||e)+')'; });
+})();
+</script></body></html>
